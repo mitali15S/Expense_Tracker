@@ -1,0 +1,26 @@
+# Personal Budgetly data (never uploaded to GitHub)
+data/
+exports/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Environment & IDE files
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

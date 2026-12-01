@@ -1,0 +1,1 @@
+# Budgetly uses Python 3.12+ standard library only (no external pip dependencies required).

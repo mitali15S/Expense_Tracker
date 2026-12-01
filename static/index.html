@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>Budgetly — Daily Wallet &amp; NSE/BSE Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand" role="button" tabindex="0" data-nav="overview">
+          <img class="brand-icon" src="/static/icon.svg" alt="Budgetly" width="38" height="38" />
+          <div>
+            <div class="brand-name">Budgetly</div>
+            <div class="brand-sub">INR • NSE / BSE</div>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Main navigation">
+          <button class="side-link active" data-tab="overview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+            <span>Overview</span>
+          </button>
+          <button class="side-link" data-tab="expenses">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 3 2V2l-3 2-3-2-3 2-3-2-3 2-3-2z"/><path d="M8 9h8"/><path d="M8 13h6"/></svg>
+            <span>Daily Expenses</span>
+            <span class="nav-pill" id="navExpCount">0</span>
+          </button>
+          <button class="side-link" data-tab="wallet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            <span>Wallet &amp; Money In</span>
+          </button>
+          <button class="side-link" data-tab="stocks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Stock Portfolio</span>
+            <span class="nav-pill accent" id="navStockCount">NSE</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="side-wallet-mini">
+          <div class="side-wallet-label">
+            <span class="live-dot"></span>
+            Available Wallet
+          </div>
+          <div class="side-wallet-val" id="sideWalletBalance">₹0.00</div>
+          <div class="side-wallet-pm" id="sidePmStatus">Pocket money off</div>
+        </div>
+
+        <button class="btn-desktop-install" id="btnDesktopShortcut" title="Create Budgetly app icon on Windows Desktop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          <span>Add Icon to Desktop</span>
+        </button>
+
+        <div class="side-export-row">
+          <a class="btn-ghost btn-xs" href="/api/export/expenses.csv" download>Export CSV</a>
+          <a class="btn-ghost btn-xs" href="/api/export/json" download>Backup JSON</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="workspace">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-title-group">
+          <h1 class="page-title" id="pageTitle">Overview</h1>
+          <p class="page-sub" id="pageSub">Your daily spending, pocket money, and portfolio at a glance</p>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="month-switcher" aria-label="Select month">
+            <button class="icon-btn" id="btnPrevMonth" title="Previous month" aria-label="Previous month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <span class="month-label" id="monthLabel">December 2026</span>
+            <button class="icon-btn" id="btnNextMonth" title="Next month" aria-label="Next month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button class="btn-ghost btn-xs" id="btnTodayMonth">Today</button>
+          </div>
+
+          <button class="btn-primary btn-sm" id="btnHeaderAddExpense">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Log Expense</span>
+          </button>
+
+          <button class="icon-btn" id="btnThemeToggle" title="Toggle theme" aria-label="Toggle theme">
+            <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="iconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Nav Bar -->
+      <nav class="mobile-nav" aria-label="Mobile navigation">
+        <button class="mob-tab active" data-tab="overview">Overview</button>
+        <button class="mob-tab" data-tab="expenses">Expenses</button>
+        <button class="mob-tab" data-tab="wallet">Wallet</button>
+        <button class="mob-tab" data-tab="stocks">Stocks</button>
+      </nav>
+
+      <main class="main-content">
+        <!-- ==================== OVERVIEW TAB ==================== -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="hero-bento">
+            <!-- Hero Wallet Card -->
+            <div class="hero-wallet-card">
+              <div class="hero-card-top">
+                <span class="hero-badge">REAL WALLET • INR</span>
+                <button class="hero-edit-btn" id="btnQuickOpening">Opening: <span id="kpiOpeningVal">₹0</span></button>
+              </div>
+              <div class="hero-balance-label">Current Wallet Balance</div>
+              <div class="hero-balance-value" id="kpiWalletBalance">₹0.00</div>
+              <div class="hero-card-footer">
+                <div class="hero-mini-stat">
+                  <span>All-Time In</span>
+                  <strong id="heroAllIn">₹0.00</strong>
+                </div>
+                <div class="hero-mini-stat">
+                  <span>All-Time Spent</span>
+                  <strong id="heroAllOut">₹0.00</strong>
+                </div>
+                <div class="hero-mini-stat">
+                  <span>Carries Forward</span>
+                  <strong class="text-positive">Active</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 KPI Bento Cards -->
+            <div class="bento-stats-grid">
+              <div class="stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Today's Spend</span>
+                  <span class="stat-chip" id="kpiTodayDate">Today</span>
+                </div>
+                <div class="stat-val text-danger" id="kpiTodaySpend">₹0.00</div>
+                <div class="stat-foot" id="kpiTodayVsAvg">Logged today</div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Month's Spend</span>
+                  <span class="stat-chip" id="kpiMonthCount">0 entries</span>
+                </div>
+                <div class="stat-val" id="kpiMonthSpend">₹0.00</div>
+                <div class="stat-foot">Avg <strong id="kpiAvgDaily">₹0.00</strong> / day</div>
+              </div>
+
+              <div class="stat-card">
+                <div class="stat-top">
+                  <span class="stat-label">Money Added (Month)</span>
+                  <span class="stat-chip positive" id="kpiMonthNet">Net ₹0</span>
+                </div>
+                <div class="stat-val text-positive" id="kpiMonthIn">₹0.00</div>
+                <div class="stat-foot" id="kpiMonthInBreakdown">Pocket: ₹0 • Received: ₹0</div>
+              </div>
+
+              <div class="stat-card clickable" id="cardGoStocks" title="Open Stock Portfolio">
+                <div class="stat-top">
+                  <span class="stat-label">Stocks (NSE / BSE)</span>
+                  <span class="stat-chip" id="kpiStockPnlPct">0.00%</span>
+                </div>
+                <div class="stat-val" id="kpiStockCurrent">₹0.00</div>
+                <div class="stat-foot" id="kpiStockPnlVal">P&amp;L: ₹0.00 • Separate</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Log + Chart Row -->
+          <div class="overview-grid">
+            <div class="card quick-dock">
+              <div class="card-header">
+                <div class="segmented full" id="quickEntrySwitch">
+                  <button type="button" class="seg-btn active" data-mode="expense">− Daily Expense</button>
+                  <button type="button" class="seg-btn" data-mode="received">+ Money Received</button>
+                </div>
+              </div>
+
+              <form id="quickExpenseForm" class="form-stack">
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="expAmount">Amount (₹) *</label>
+                    <input type="number" id="expAmount" step="0.01" min="0.01" placeholder="150" required />
+                  </div>
+                  <div class="field">
+                    <label for="expDate">Date *</label>
+                    <input type="date" id="expDate" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="expName">Name *</label>
+                  <input type="text" id="expName" maxlength="120" placeholder="Lunch, Metro, Snacks..." required />
+                </div>
+                <div class="field">
+                  <label for="expNotes">Notes <span class="muted">(optional)</span></label>
+                  <input type="text" id="expNotes" maxlength="500" placeholder="Add a short note..." />
+                </div>
+                <button type="submit" class="btn-primary btn-full">Save Daily Expense</button>
+              </form>
+
+              <form id="quickReceivedForm" class="form-stack hidden">
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="recAmount">Amount (₹) *</label>
+                    <input type="number" id="recAmount" step="0.01" min="0.01" placeholder="1500" required />
+                  </div>
+                  <div class="field">
+                    <label for="recDate">Date *</label>
+                    <input type="date" id="recDate" required />
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="field">
+                    <label for="recFrom">From Whom *</label>
+                    <input type="text" id="recFrom" maxlength="100" placeholder="Uncle, Mom, Friend" required />
+                  </div>
+                  <div class="field">
+                    <label for="recOccasion">Occasion *</label>
+                    <input type="text" id="recOccasion" maxlength="120" placeholder="Birthday, Diwali, Gift" required />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="recNotes">Notes <span class="muted">(optional)</span></label>
+                  <input type="text" id="recNotes" maxlength="500" placeholder="Add a short note..." />
+                </div>
+                <button type="submit" class="btn-success btn-full">Add Money to Wallet</button>
+              </form>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-header wrap">
+                <div>
+                  <h2 class="card-title">Daily Spending Pulse</h2>
+                  <p class="card-sub" id="chartSubtitle">Daily expense breakdown</p>
+                </div>
+                <div class="chart-meta-pills">
+                  <span class="meta-pill" id="chartPeakPill">Peak: ₹0</span>
+                  <span class="chart-tooltip-readout" id="chartReadout">Hover a bar</span>
+                </div>
+              </div>
+              <div class="chart-wrap" id="dailyChartWrap"></div>
+
+              <!-- Cashflow Ratio Bar -->
+              <div class="cashflow-bar-box">
+                <div class="cashflow-labels">
+                  <span>Monthly Cashflow Usage</span>
+                  <span id="cashflowRatioText">Spent 0% of money added</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="cashflowProgressFill" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Activity</h2>
+                <p class="card-sub">Your latest wallet transactions</p>
+              </div>
+              <button class="btn-ghost btn-sm" data-nav="expenses">View All Expenses &#8594;</button>
+            </div>
+            <div class="activity-list" id="recentActivityList"></div>
+          </div>
+        </section>
+
+        <!-- ==================== EXPENSES TAB ==================== -->
+        <section class="tab-panel" id="tab-expenses">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h2 class="card-title">Daily Expenses Ledger</h2>
+                <p class="card-sub" id="expensesFilterSummary">0 expenses • ₹0.00</p>
+              </div>
+              <button class="btn-primary btn-sm" id="btnOpenAddExpense">+ Add Expense</button>
+            </div>
+
+            <div class="filter-bar">
+              <input type="search" id="expSearch" placeholder="Search expense name or notes..." />
+              <input type="date" id="expFrom" title="From date" />
+              <input type="date" id="expTo" title="To date" />
+              <select id="expSort" aria-label="Sort expenses">
+                <option value="date_desc">Newest first</option>
+                <option value="date_asc">Oldest first</option>
+                <option value="amount_desc">Highest amount</option>
+                <option value="amount_asc">Lowest amount</option>
+              </select>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="expAllMonths" />
+                <span>All months</span>
+              </label>
+              <button class="btn-ghost btn-sm" id="btnResetExpFilters">Reset</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Expense</th>
+                    <th>Notes</th>
+                    <th class="num">Amount</th>
+                    <th class="actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="expensesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== WALLET & MONEY IN TAB ==================== -->
+        <section class="tab-panel" id="tab-wallet">
+          <div class="wallet-top-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Opening Wallet Balance</h2>
+                  <p class="card-sub">Starting money already in your wallet</p>
+                </div>
+              </div>
+              <form id="openingBalanceForm" class="form-inline">
+                <div class="field grow">
+                  <label for="openingBalanceInput">Opening Balance (₹)</label>
+                  <input type="number" id="openingBalanceInput" step="0.01" min="0" placeholder="0.00" required />
+                </div>
+                <button type="submit" class="btn-primary">Save Opening</button>
+              </form>
+              <div class="wallet-equation" id="walletEquationText"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Monthly Pocket Money</h2>
+                  <p class="card-sub">Automatically added once each month</p>
+                </div>
+                <span class="status-pill" id="pmStatusPill">Off</span>
+              </div>
+              <form id="pocketMoneyForm" class="form-stack">
+                <div class="form-row-3">
+                  <div class="field">
+                    <label for="pmAmount">Monthly Amount (₹)</label>
+                    <input type="number" id="pmAmount" step="0.01" min="0" placeholder="5000" required />
+                  </div>
+                  <div class="field">
+                    <label for="pmDay">Credit Day (1–31)</label>
+                    <input type="number" id="pmDay" min="1" max="31" value="1" required />
+                  </div>
+                  <div class="field toggle-field">
+                    <label for="pmEnabled">Auto-Credit</label>
+                    <label class="switch">
+                      <input type="checkbox" id="pmEnabled" />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button type="submit" class="btn-primary">Save Settings</button>
+                  <button type="button" class="btn-ghost" id="btnCreditNow">Credit This Month Now</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Pocket Money Credit History</h2>
+                <p class="card-sub">Monthly pocket money additions to your wallet</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Credit Date</th>
+                    <th>Notes</th>
+                    <th class="num">Amount</th>
+                    <th class="actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="pmCreditsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h2 class="card-title">Money Received (Other Than Pocket Money)</h2>
+                <p class="card-sub" id="receivedSummary">Track who gave money and for what occasion</p>
+              </div>
+              <button class="btn-success btn-sm" id="btnOpenAddReceived">+ Add Money Received</button>
+            </div>
+
+            <div class="filter-bar">
+              <input type="search" id="recSearch" placeholder="Search by person, occasion, or notes..." />
+              <label class="checkbox-inline">
+                <input type="checkbox" id="recAllMonths" checked />
+                <span>All months</span>
+              </label>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>From Whom</th>
+                    <th>Occasion</th>
+                    <th>Notes</th>
+                    <th class="num">Amount</th>
+                    <th class="actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="receivedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== STOCK PORTFOLIO TAB ==================== -->
+        <section class="tab-panel" id="tab-stocks">
+          <div class="stocks-toolbar">
+            <div>
+              <div class="live-status-row">
+                <span class="live-dot"></span>
+                <span class="card-sub" id="stocksLastUpdated">Not refreshed yet</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="stockAutoRefresh" />
+                <span>Auto-refresh (60s)</span>
+              </label>
+              <button class="btn-primary btn-sm" id="btnRefreshStocks">
+                <span id="refreshSpinner" class="spinner hidden"></span>
+                <span>Refresh Live Prices</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid-4">
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-label">Total Invested</span></div>
+              <div class="stat-val" id="stockTotalInvested">₹0.00</div>
+              <div class="stat-foot" id="stockHoldingsCount">0 entries</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top"><span class="stat-label">Current Value</span></div>
+              <div class="stat-val" id="stockTotalCurrent">₹0.00</div>
+              <div class="stat-foot" id="stockLiveStatus">Waiting for quotes</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Total P&amp;L</span>
+                <span class="stat-chip" id="stockTotalPnlPct">0.00%</span>
+              </div>
+              <div class="stat-val" id="stockTotalPnl">₹0.00</div>
+              <div class="stat-foot">Overall gain / loss</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-top">
+                <span class="stat-label">Today's Change</span>
+                <span class="stat-chip" id="stockDayPnlPct">0.00%</span>
+              </div>
+              <div class="stat-val" id="stockDayPnl">₹0.00</div>
+              <div class="stat-foot">Since previous close</div>
+            </div>
+          </div>
+
+          <!-- Allocation Strip -->
+          <div class="card allocation-card hidden" id="allocationCard">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Portfolio Allocation</h2>
+                <p class="card-sub">Weight by current market value</p>
+              </div>
+            </div>
+            <div class="alloc-bar" id="allocBar"></div>
+            <div class="alloc-legend" id="allocLegend"></div>
+          </div>
+
+          <!-- Add Share Form -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Add Share Entry</h2>
+                <p class="card-sub">Indian NSE / BSE equities only (e.g. RELIANCE, TCS, INFY, HDFCBANK)</p>
+              </div>
+            </div>
+            <form id="addStockForm" class="stock-form-grid">
+              <div class="field autocomplete-wrap">
+                <label for="stkSymbol">Stock Symbol / Search *</label>
+                <input type="text" id="stkSymbol" placeholder="RELIANCE or Tata..." autocomplete="off" required />
+                <input type="hidden" id="stkCompanyName" />
+                <div class="autocomplete-list hidden" id="stkSuggestions"></div>
+              </div>
+
+              <div class="field">
+                <label>Exchange *</label>
+                <div class="segmented" id="stkExchangeToggle">
+                  <button type="button" class="seg-btn active" data-exch="NSE">NSE</button>
+                  <button type="button" class="seg-btn" data-exch="BSE">BSE</button>
+                </div>
+                <input type="hidden" id="stkExchange" value="NSE" />
+              </div>
+
+              <div class="field">
+                <label for="stkQty">Quantity *</label>
+                <input type="number" id="stkQty" step="0.01" min="0.01" placeholder="10" required />
+              </div>
+
+              <div class="field">
+                <label for="stkBuyPrice">
+                  Buy Price (₹) *
+                  <button type="button" class="btn-link btn-xs" id="btnFetchSpotPrice">Use Live</button>
+                </label>
+                <input type="number" id="stkBuyPrice" step="0.01" min="0.01" placeholder="1350.00" required />
+              </div>
+
+              <div class="field">
+                <label for="stkBuyDate">Buy Date *</label>
+                <input type="date" id="stkBuyDate" required />
+              </div>
+
+              <div class="field">
+                <label for="stkNotes">Notes <span class="muted">(optional)</span></label>
+                <input type="text" id="stkNotes" maxlength="500" placeholder="Long term..." />
+              </div>
+
+              <div class="field form-submit-align">
+                <button type="submit" class="btn-primary btn-full">+ Add Share</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Holdings Table -->
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h2 class="card-title">Your Holdings</h2>
+                <p class="card-sub">Live prices in INR • Tracked separately from wallet</p>
+              </div>
+              <div class="segmented" id="stockViewSwitch">
+                <button type="button" class="seg-btn active" data-view="lots">By Entry Date</button>
+                <button type="button" class="seg-btn" data-view="grouped">Grouped by Stock</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead id="stocksTableHead"></thead>
+                <tbody id="stocksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DIALOG ==================== -->
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Edit</h3>
+        <button class="icon-btn" id="btnCloseModal" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
